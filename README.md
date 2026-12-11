@@ -781,12 +781,11 @@ Both environments correctly displayed:
 | Test Case | Status |
 |---|---|
 | Local web application | Verified |
-| Google OAuth rejection flow on localhost | Verified |
-| Unauthorized Gmail domain rejection | Verified |
+| Unauthorized Gmail domain rejection | Verified on localhost and Netlify |
 | Required access restriction message | Verified |
 | Exact domain validation | Covered by automated tests |
 | Similar unauthorized domain rejection | Covered by automated tests |
-| Logged-out protected route access | Covered by automated tests |
+| Signed-out visit directly to `/dashboard` | Redirected to login on Netlify |
 | Authentication loading state | Covered by automated tests |
 | Authentication error handling | Covered by automated tests |
 | Responsive browser layout | Covered by automated tests |
@@ -796,7 +795,9 @@ Both environments correctly displayed:
 | Android JavaScript export | Passed during development |
 | iOS JavaScript export | Passed during development |
 | Netlify deployment | Verified |
-| Production Google OAuth rejection flow | Verified |
+| Production Google OAuth request | Verified callback URL `https://domain-gate.netlify.app/auth/callback` and S256 PKCE |
+| Supabase sign-in providers | Verified Google sign-in is enabled and email sign-in is disabled |
+| Unit and database tests | All 9 passed again in the pre-submission review |
 | Successful official-domain Google login | Pending authorized account |
 | Authenticated dashboard verification | Pending authorized account |
 | Live session persistence | Pending authorized account |
@@ -838,6 +839,13 @@ Both environments correctly displayed:
 The deployed application retains the exact `@hbplus.fit` domain restriction.
 
 No personal email exceptions or authentication bypasses have been added for demonstration purposes.
+
+### Test successful sign-in with a domain you control
+
+1. Make a disposable local copy of the app and create a separate Supabase project. Point the copy's `.env.local` at that project's URL and publishable key.
+2. In the copy, set `ALLOWED_DOMAIN` in `utils/domainValidator.js` to your Google Workspace domain. Update the domain pattern in `private.allowed_email` in `supabase/setup.sql` to match the same exact domain, using `[.]` for each literal dot.
+3. Run the modified SQL in the test project and enable its `public.before_user_created` hook. Configure Google sign-in with a test OAuth client using the test project's Supabase callback. Allow `http://localhost:8081/auth/callback` in the test project's redirect settings.
+4. Run `npm run web -- --port 8081` from the copy and sign in with a verified Google Workspace account from your domain. Check that the dashboard shows the account's email and default User role, then refresh and log out. Use this copy only for testing. The submitted application and production project stay restricted to `@hbplus.fit`.
 
 ## Additional Documentation
 

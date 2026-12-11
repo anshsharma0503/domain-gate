@@ -57,6 +57,6 @@ Supabase takes over two familiar backend responsibilities. Auth communicates wit
 <details>
 <summary>Sign-in artwork</summary>
 
-The optimized [doorway illustration](../assets/doorway.jpg) was created with the built-in ImageGen tool. The production prompt was “Create a portrait editorial architectural photograph for a minimalist workspace sign-in screen. A monumental series of nested rounded arch doorways cut into matte chalky lilac plaster, receding toward a luminous small pale peach opening at the back. Off-center perspective, sculptural layered violet and periwinkle walls with hard oblique late sunlight, deep plum shadows and a few broad low steps. Refined, tactile, quiet, almost surreal, architecture fills the frame. No people, text, logos, symbols or UI. Portrait 4:5 composition.” The button uses Google's [identity artwork](https://developers.google.com/static/identity/images/g-logo.png).
+The doorway illustration was generated with ImageGen. The sign-in button uses Google's official identity artwork.
 
 </details>
