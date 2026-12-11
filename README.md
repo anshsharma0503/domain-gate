@@ -1,71 +1,284 @@
 # DomainGate
 
-A two-screen Expo app for the HB+ workspace. Members sign in with Google using a verified `@hbplus.fit` address. The dashboard shows their name, email and role. Admins also see a notice read from a restricted database table.
+DomainGate is a cross-platform authentication application for the HB+ workspace, built using React Native, Expo and Supabase.
 
-**Live deployment** is pending. After you deploy and verify the site, replace this sentence with the actual Netlify URL.
+The application allows users to sign in with Google and restricts access exclusively to users with a verified `@hbplus.fit` email address.
 
-**Stack.** Expo SDK 58, Expo Router, React Native 0.88, React Native Web, JavaScript/JSX, React Context and StyleSheet. Supabase Auth handles Google OAuth 2.0 with PKCE. Supabase Postgres provides profiles and Row Level Security. Netlify serves the web export.
+Authenticated and authorized users can access a protected dashboard displaying their name, email and account role. Administrators can also access restricted content based on their assigned role.
 
-## Run it locally
+## Project Links
 
-1. Install Node 22 LTS (22.13 or later in that release line), npm and Git. Open a terminal in this folder.
-2. Run `npm ci`. The lockfile pins the tested dependencies.
-3. In PowerShell, run `Copy-Item .env.example .env.local`. On macOS or Linux, use `cp .env.example .env.local`.
-4. Complete the Supabase and Google steps below. Add the project URL and **publishable** key from the project's Connect dialog to `.env.local`.
+- **Live Deployment:** https://domain-gate.netlify.app
+- **GitHub Repository:** https://github.com/anshsharma0503/domain-gate
 
-   ```dotenv
-   EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
-   ```
+## Features
 
-5. Run `npm run web -- --port 8081` and open `http://localhost:8081`. Use this exact origin during local OAuth tests. Restart Expo after changing the environment. The login screen also opens without configuration and explains the missing setup when you press the button.
+### Core Features
 
-Expo inlines `EXPO_PUBLIC_*` values into the application. Only the URL and client-facing key belong there. Store the Google client secret in the Supabase provider settings. Keep database passwords, service-role keys and Supabase secret keys out of the app and Git. [Expo environment variables](https://docs.expo.dev/guides/environment-variables/) · [Supabase API keys](https://supabase.com/docs/guides/api/api-keys)
+- Google OAuth 2.0 authentication.
+- Email domain restriction to `@hbplus.fit`.
+- Cross-platform support for Web, Android and iOS.
+- Shared React Native codebase.
+- Protected dashboard.
+- Logout functionality.
+- Authentication loading states.
+- Authentication error handling.
+- Session persistence.
+- Responsive, minimal and professional user interface.
 
-## Configure Supabase and Google
+### Bonus Features
 
-1. **Create a Supabase project.** Use a fresh project for the assignment. Ensure its Data API is enabled and includes the `public` schema. Keep `private` and `auth` outside the exposed schemas.
-2. **Install the database.** In SQL Editor, run all of [supabase/setup.sql](supabase/setup.sql) as the project owner. It creates the tables, hook, profile function, grants, policies and initial admin notice. You can run it again to apply the same definitions.
-3. **Enable the signup hook.** Open Authentication → Hooks → Before User Created. Select the Postgres function `public.before_user_created` and save. Creating the function and registering it are separate steps. [Supabase hook setup](https://supabase.com/docs/guides/auth/auth-hooks/before-user-created-hook)
-4. **Choose the allowed sign-in methods.** In Authentication → Sign In / Providers, allow new user signups, enable Google and disable Email/password, Phone, anonymous sign-ins and other providers. Keep manual identity linking disabled. In the Google provider panel, copy the callback URL Supabase displays.
-5. **Configure Google Auth Platform.** In a Google Cloud project, set up Branding and Audience, then create an OAuth client of type **Web application**. Enter the Supabase callback exactly under **Authorized redirect URIs**. It normally looks like `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`. Use basic identity scopes (openid, email and profile). For an External app in Testing, add your test accounts under Audience. To observe the app's domain-denial message, Google must allow the outside-domain tester through its own consent screen. A Workspace Internal audience can reject outsiders earlier at Google. [Google provider setup](https://supabase.com/docs/guides/auth/social-login/auth-google)
-6. **Connect the provider.** Copy the Google web client ID and secret into Supabase's Google provider settings and save. All three platforms use this client through Supabase's hosted OAuth flow.
-7. **Set application redirects.** In Supabase Authentication → URL Configuration, set the development Site URL to `http://localhost:8081`. Add both exact entries below to Redirect URLs. Keep the native entry when you deploy. [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
+- Role-based access control (Admin / User).
+- User profile storage using Supabase PostgreSQL.
+- Protected routes.
+- Database-level authorization using Row Level Security (RLS).
+- Prevention of duplicate user profiles.
 
-   ```text
-   http://localhost:8081/auth/callback
-   domaingate://auth/callback
-   ```
+## Technology Stack
 
-Google sends its response to **Supabase**. Supabase sends its one-use code to **DomainGate**. Putting the Netlify callback into Google's redirect URI field would break the first leg.
+| Technology | Purpose |
+|---|---|
+| React Native | Cross-platform application development |
+| React Native Web | Web browser support |
+| Expo | Development and build environment |
+| Expo Router | Navigation and route protection |
+| JavaScript / JSX | Application development |
+| Google OAuth 2.0 | Google authentication |
+| Supabase Auth | Authentication and session management |
+| Supabase PostgreSQL | User profile storage |
+| React Context API | Authentication state management |
+| React Native StyleSheet | UI styling and responsive layouts |
+| Git and GitHub | Version control |
+| Netlify | Web application deployment |
 
-## Run on mobile
+The application uses Expo SDK 58 and React Native 0.88, with dependency versions managed through the project lockfile.
 
-| Target | Steps |
-| --- | --- |
-| Android emulator | Install Android Studio, its SDK and a compatible JDK, configure the Android environment, and start a virtual device in Device Manager. From this folder, run `npm run android`. Select the running emulator if prompted. |
-| iOS Simulator | On a Mac with Xcode, its command-line tools, CocoaPods and an installed iOS Simulator runtime, run `npm ci`, configure `.env.local`, then run `npm run ios`. Xcode and the iOS Simulator require macOS. |
-| Web production preview | Run `npm run build`, then `npm run preview`. Open `http://localhost:8081`. Stop the Expo dev server first so the registered port is free. |
-
-The native commands generate and install a local debug build with the registered `domaingate` scheme. Use that installed app to test the browser return. Expo Go has its own scheme. Subsequent JavaScript edits can use the existing Metro development server. [Expo local builds](https://docs.expo.dev/guides/local-app-development/) · [Expo OAuth redirects](https://docs.expo.dev/guides/authentication/)
-
-## How access works
+## Application Architecture
 
 ```text
-Login → Supabase Auth → Google → Supabase Auth → app callback
-      → exchange PKCE code → verify user → open_workspace() → dashboard
+        Web Browser / Mobile Application
+                       |
+                       v
+             React Native + Expo
+                       |
+                       v
+              React Auth Context
+                       |
+                       v
+                 Supabase Auth
+                       |
+                       v
+                Google OAuth 2.0
+                       |
+                       v
+              Email Domain Validation
+                       |
+              +--------+--------+
+              |                 |
+           Allowed           Restricted
+              |                 |
+              v                 v
+       Supabase Database    Error Message
+              |
+              v
+       Protected Dashboard
+              |
+              v
+         Admin / User
 ```
 
-1. One React Context owns the current Supabase session, profile, loading state and error. The login button locks immediately to prevent duplicate requests. Browser redirects return to the same origin. Mobile opens a system browser authentication session.
-2. Supabase generates a random verifier and a SHA-256 challenge (PKCE). Only the initiating app installation or browser can exchange the returned code with the saved verifier. The SDK persists and refreshes the session using browser storage on web and app-local SQLite on native. SQLite storage is sandboxed by the OS and is unencrypted at rest. Native refresh follows the app's foreground state. [PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow) · [Expo and Supabase](https://docs.expo.dev/guides/using-supabase/)
-3. The Before User Created hook accepts Google signups with the exact domain, ignoring case. After sign-in or restoration, the client fetches the current user from Supabase Auth and checks their confirmed address against the verified Google identity.
-4. The `open_workspace()` database function checks the signed caller ID and OAuth authentication method, the current confirmed account address, ban status, and the matching Google-verified identity. An existing account or old JWT still goes through this check. A rejected domain displays **Access restricted. Please login using your official domain email.**
-5. The function derives the name and email from trusted records and inserts or updates the profile by the Auth user ID. A conflict updates only name and email. The original creation time and role survive every login. Authenticated clients only have table-level SELECT privileges. Profile RLS additionally requires verified membership and ownership.
-6. An Admin reads the notice through a second RLS policy that checks the caller's current profile role. A User receives no rows. The frontend shows the dashboard only after the database admits the session. Logout uses Supabase's local sign-out scope to end this device's session. [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Supabase sign-out](https://supabase.com/docs/reference/javascript/auth-signout)
+## Application Pages
 
-### Assign an Admin
+### Login Page
 
-Sign in once with the target account to create its profile. In Supabase Table Editor, find the correct user in `public.profiles` and change `role` from `User` to `Admin` using project-owner access. Alternatively, use SQL Editor and the actual user's ID.
+The login page provides:
+
+- Google Sign-In button.
+- Allowed email domain information.
+- Loading indicator during authentication.
+- Error messages for authentication failures.
+- Responsive layout for desktop and mobile devices.
+
+### Dashboard Page
+
+The dashboard is accessible only to authenticated and authorized users.
+
+It displays:
+
+- Welcome message.
+- User name.
+- Email address.
+- Account role.
+- Logout button.
+- Restricted notice for administrators.
+
+## Authentication Flow
+
+1. The user opens the application.
+2. The user clicks the Login with Google button.
+3. Supabase initiates the Google OAuth authentication process.
+4. Google authenticates the user.
+5. Supabase verifies the authentication response.
+6. The Before User Created authentication hook checks the email domain for new accounts.
+7. The application receives the OAuth callback and exchanges the authorization code for a session using PKCE.
+8. The application verifies the authenticated user's identity.
+9. The database authorization function checks the user's eligibility.
+10. If authorized, the user profile is created or updated.
+11. The user is redirected to the protected dashboard.
+12. Unauthorized users remain on the login page and receive an access restriction message.
+
+```text
+Login
+  |
+  v
+Supabase Auth
+  |
+  v
+Google OAuth
+  |
+  v
+Supabase Authentication Callback
+  |
+  v
+Domain Restriction Check
+  |
+  +-- Unauthorized --> Access Restricted
+  |
+  v
+Application Callback and PKCE Code Exchange
+  |
+  v
+Verified Identity and Database Authorization
+  |
+  v
+Protected Dashboard
+```
+
+## Email Domain Restriction
+
+Only users with a verified email address belonging exactly to `hbplus.fit` are allowed to access the application.
+
+| Email Address | Access |
+|---|---|
+| example@hbplus.fit | Allowed |
+| admin@hbplus.fit | Allowed |
+| example@gmail.com | Restricted |
+| example@yahoo.com | Restricted |
+| example@fakehbplus.fit | Restricted |
+| example@hbplus.fit.example.com | Restricted |
+
+Email domain validation is case-insensitive.
+
+Unauthorized users receive the following message:
+
+> Access restricted. Please login using your official domain email.
+
+### Domain Validation Implementation
+
+Domain restriction is implemented at multiple levels.
+
+#### 1. Client-Side Validation
+
+The application checks the authenticated user's email and verified Google identity before displaying the dashboard.
+
+This provides immediate feedback and prevents unauthorized navigation through the application.
+
+#### 2. Server-Side Validation
+
+Supabase uses the Before User Created authentication hook to validate new accounts before they are created.
+
+The hook verifies that:
+
+- The authentication provider is Google.
+- The email address belongs to the exact allowed domain.
+
+Unauthorized new accounts are rejected.
+
+The following PostgreSQL function implements the exact domain check:
+
+```sql
+create or replace function private.allowed_email(address text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(
+    address ~* '^[^@[:space:]]+@hbplus[.]fit$',
+    false
+  );
+$$;
+```
+
+#### 3. Database-Level Authorization
+
+The database function `private.current_google_member()` verifies:
+
+- Current authenticated user ID.
+- Confirmed email address.
+- Exact allowed email domain.
+- Verified Google identity.
+- Matching identity and account email addresses.
+- OAuth authentication method.
+- Account ban status.
+
+The `public.open_workspace()` function uses these checks before creating or updating a user profile.
+
+This ensures that previously created accounts and restored sessions must also satisfy the application's authorization requirements.
+
+Client-side validation is not treated as the only security mechanism.
+
+## Database Design
+
+The application uses Supabase PostgreSQL to store user information and role-based content.
+
+### Profiles Table
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID | Primary key linked to the authenticated user |
+| name | Text | User's name |
+| email | Text | Verified email address |
+| role | Text | User or Admin |
+| created_at | Timestamp | Profile creation time |
+
+Every authorized new user receives the `User` role by default.
+
+The profile is created or updated using the authenticated user's unique ID. This prevents duplicate profiles during subsequent logins.
+
+Existing roles and profile creation timestamps are preserved.
+
+### Admin Notices Table
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | Integer | Primary key |
+| body | Text | Restricted administrative content |
+
+Only verified users with the Admin role can access records from this table.
+
+## Role-Based Access Control
+
+The application supports two roles:
+
+| Role | Permissions |
+|---|---|
+| User | Access personal profile and dashboard |
+| Admin | Access personal dashboard and restricted administrative content |
+
+New users receive the User role automatically.
+
+Administrator roles can be assigned through the Supabase Table Editor or SQL Editor using project-owner access.
+
+Role-based restrictions are enforced through database policies rather than only hiding frontend components.
+
+Users cannot promote themselves to Admin or modify their own role through the application.
+
+### Assigning an Admin Role
+
+After an authorized user signs in and their profile is created, an administrator can update their role in the Supabase Table Editor.
+
+Alternatively, execute the following SQL query:
 
 ```sql
 update public.profiles
@@ -74,50 +287,581 @@ where id = 'REPLACE_WITH_AUTH_USER_UUID'::uuid
 returning id, email, role;
 ```
 
-Refresh the web page or reopen the app to load the new role. Set the role back to `User` to revoke it. Database policy changes apply to the next read, even with the same access token.
+Refresh the application to load the updated role.
 
-## Deploy to Netlify step by step
+To revoke administrative access, change the role back to `User`.
 
-1. Finish the local configuration above. Run `npm test`, `npm run test:web` (requires Google Chrome), and `npm run build`. Test the configured app with your real Google accounts.
-2. Create an empty GitHub repository. From this folder, inspect `git status` and the files you intend to publish. If you have uncommitted work, run `git add .` and `git commit -m "Prepare DomainGate for submission"`. Confirm that `.env.local` is ignored. Connect your repository and push.
+## Security Implementation
 
-   ```sh
-   git remote add origin YOUR_GITHUB_REPOSITORY_URL
-   git push -u origin main
-   ```
+The application implements the following security measures:
 
-3. In Netlify, open **Add new project → Import an existing project → GitHub**. Select the repository and the `main` branch. Leave the base directory at the repository root. [Netlify project import](https://docs.netlify.com/manage/projects/add-new-project/)
-4. Confirm build command **`npm run build`** and publish directory **`dist`**. [netlify.toml](netlify.toml) selects Node 22 and rewrites application paths to `/index.html` with HTTP 200. This lets a browser open `/dashboard` or `/auth/callback` directly. [Expo web output](https://docs.expo.dev/guides/publishing-websites/) · [Netlify SPA rewrites](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/)
-5. Add **`EXPO_PUBLIC_SUPABASE_URL`** and **`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`** in Netlify's environment settings for the production build. Deploy and copy the actual HTTPS origin. Rebuild after changing either value. If Netlify already built the site before the variables were set, trigger a new deploy.
-6. In Supabase URL Configuration, set **Site URL** to that HTTPS origin. Add the same origin followed by **`/auth/callback`** to Redirect URLs. Keep the native callback and any local development redirects you still use. Google Cloud continues to use the Supabase callback from step 5 of provider setup.
-7. In a private browser window, open the deployed `/dashboard`. Confirm you reach login, sign in with an allowed account, refresh, log out and try the direct URL again. Try the outside-domain account and check the exact rejection message. Record the verified live URL at the top of this README for submission.
+- Google OAuth 2.0 authentication.
+- Authorization code flow with PKCE.
+- Server-side email domain restriction.
+- Verified Google identity checks.
+- Protected dashboard navigation.
+- Session restoration and validation.
+- Database-level Row Level Security.
+- Role-based authorization.
+- Prevention of unauthorized profile modification.
+- Prevention of self-assigned administrator roles.
+- Restricted database permissions.
+- Environment-based application configuration.
+- No private credentials stored in the frontend repository.
 
-## Verification
+### Authentication State Management
 
-Local verification passed for all **9 unit/database tests** and **8 Chrome tests**, plus the web production export and Android/iOS JavaScript exports. Hosted Google sign-in, signed-in restoration and logout, native simulator runs and the Netlify deployment require the configured services and devices listed below.
+React Context API manages:
 
-The npm override updates the glob matcher used by Expo's build-time fingerprint tool to the patched 11.x line. The lockfile records the tested release. [Upstream advisory](https://github.com/advisories/GHSA-3924-r96c-gp9w)
+- Current authenticated user.
+- Supabase session.
+- User profile.
+- Authentication loading state.
+- Authentication errors.
 
-| Check | Local evidence |
-| --- | --- |
-| Exact domain, case, malformed addresses, matching verified identity, error messages | `npm test` runs JavaScript unit checks. |
-| Signup hook, repeat login, default role, owner-assigned Admin, cross-user isolation, admin notices, banned or changed identities, denied writes | `npm test` runs the submitted SQL twice on disposable PostgreSQL (PGlite) and executes queries as the API and Auth roles. The isolated tests supply auth-schema rows and claims. |
-| Desktop and phone layouts, logged-out direct entry, page reload, offline sign-in, callback errors, OAuth request and busy state | `npm run test:web` exports a separate bundle under `.expo/` and runs Chrome against a loopback server. It stops the OAuth navigation before the provider and creates no signed-in session. |
-| Production bundle | `npm run build` exports the web app to `dist/`. For native JavaScript bundles, run `npx expo export --platform android --platform ios --output-dir .expo/native-export`. |
+Protected content is displayed only after authentication and authorization checks are completed.
 
-### Manual checks with real accounts
+The application also prevents duplicate login requests during authentication.
 
-| Scenario | Expected result |
-| --- | --- |
-| New official member, then returning member | Google consent returns to the app. Dashboard shows the Google name, normalized email and User role. A second sign-in keeps the same profile ID, creation time and role. |
-| Outside-domain account | Exact domain error on login, no protected screen, and no new Auth user if the signup hook handled the rejection. |
-| Cancel, interrupt the network, retry | Cancelling Google consent or closing the native auth window returns to login. An interrupted exchange or profile fetch keeps the dashboard closed. Restore connectivity and retry. |
-| Restore and expire | Refresh a signed-in web page and relaunch the native app. The session check precedes the dashboard. A valid refresh restores access. Expired or rejected credentials require another sign-in. |
-| Logout and browser Back | After logout, revisiting the dashboard via Back, refresh or URL returns to login. A failed logout request displays a retry message. |
-| Role and admin data | Promote the account, refresh and read the notice. Demote it and refresh. An ordinary User cannot read the notice or change a role through the Data API. The local SQL tests exercise these restrictions directly. |
-| Android and iOS | In each installed build, confirm the Google browser round trip, cancellation, app relaunch, sign-out, and layout with the keyboard and OS navigation bars. |
-| Production | Verify the Netlify origin and callback with a real browser and record the live link. |
+### Token and Session Handling
 
-**Without an official test account**, use a separate Supabase project, separate Google OAuth client, and a disposable local copy of this repository. In that copy, replace `ALLOWED_DOMAIN` in `utils/domainValidator.js` and the exact-domain expression in `private.allowed_email` in `supabase/setup.sql` with a Google Workspace domain you control. Keep the verified-identity, RLS and role checks. Configure only the disposable project and its callback, use a genuine account from that domain, and test another domain for rejection. Keep the submitted app, Git branch and production project pinned to `hbplus.fit`. A final positive test for HB+ itself requires a real authorized HB+ identity.
+Supabase manages the authentication session, access tokens and refresh tokens.
 
-See [the implementation and interview walkthrough](docs/WALKTHROUGH.md) for the file map, phase-by-phase checks and interview questions.
+The application uses PKCE to secure the OAuth authorization code exchange.
+
+Sessions are persisted using:
+
+- Browser storage on web.
+- App-local SQLite storage on native platforms.
+
+Native session storage is sandboxed by the operating system but is not encrypted at rest.
+
+The application supports session restoration and token refresh through the Supabase SDK.
+
+Logout uses Supabase's local sign-out scope to terminate the current device's session.
+
+### Row Level Security
+
+Row Level Security policies ensure that:
+
+- Users can access only their own verified profile.
+- Unauthorized users cannot retrieve protected records.
+- Only administrators can access admin notices.
+- Users cannot directly modify their roles.
+- Database access restrictions remain effective even if frontend restrictions are bypassed.
+
+## Prerequisites
+
+Before running the application locally, ensure that the following are installed:
+
+- Node.js 22 LTS (22.13 or later within the release line).
+- npm.
+- Git.
+- A Supabase account.
+- A Google Cloud account.
+
+For mobile development:
+
+- Android Studio for Android emulator testing.
+- Xcode and macOS for iOS simulator testing.
+
+## Local Setup Instructions
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/anshsharma0503/domain-gate.git
+```
+
+Navigate into the project directory:
+
+```bash
+cd domain-gate
+```
+
+### 2. Install Dependencies
+
+```bash
+npm ci
+```
+
+The project lockfile ensures consistent dependency versions.
+
+### 3. Configure Environment Variables
+
+Create a `.env.local` file in the project root.
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+On macOS or Linux:
+
+```bash
+cp .env.example .env.local
+```
+
+Add the following environment variables:
+
+```dotenv
+EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+```
+
+Replace the placeholder values with the actual Supabase project URL and publishable key.
+
+Only client-facing Supabase credentials should be included in the application environment variables.
+
+The following credentials must not be exposed:
+
+- Supabase secret key.
+- Supabase service-role key.
+- Google OAuth Client Secret.
+- Database password.
+
+## Supabase Configuration
+
+### 1. Create a Supabase Project
+
+Visit:
+
+https://supabase.com/dashboard
+
+Create a new project.
+
+Recommended configuration:
+
+- Enable Data API.
+- Enable Row Level Security.
+- Disable automatic API access grants for new tables.
+
+Ensure that the `public` schema is exposed through the Data API.
+
+Keep the `private` and `auth` schemas outside the exposed schemas.
+
+### 2. Configure the Database
+
+Open the Supabase SQL Editor.
+
+Copy and execute the complete SQL code from:
+
+[supabase/setup.sql](supabase/setup.sql)
+
+This file creates:
+
+- Profiles table.
+- Admin notices table.
+- Domain validation function.
+- Before User Created authentication hook function.
+- Verified membership function.
+- Profile creation and authorization function.
+- Database permissions.
+- Row Level Security policies.
+
+### 3. Enable the Authentication Hook
+
+Navigate to:
+
+Authentication > Hooks > Before User Created
+
+Select the PostgreSQL function:
+
+```text
+public.before_user_created
+```
+
+Save the configuration.
+
+Creating the function through SQL does not automatically activate the hook.
+
+### 4. Configure Authentication Providers
+
+Navigate to:
+
+Authentication > Sign In / Providers
+
+Configure the authentication settings as follows:
+
+| Setting | Status |
+|---|---|
+| Google | Enabled |
+| Email | Disabled |
+| Phone | Disabled |
+| Other providers | Disabled |
+| Anonymous sign-ins | Disabled |
+| Manual identity linking | Disabled |
+| New user signups | Enabled |
+
+New user signups must remain enabled so authorized users can create their accounts through Google.
+
+The authentication hook restricts unauthorized registrations.
+
+## Google OAuth Configuration
+
+### 1. Create a Google Cloud Project
+
+Visit:
+
+https://console.cloud.google.com/
+
+Create a Google Cloud project for DomainGate.
+
+### 2. Configure Google Auth Platform
+
+Configure the following:
+
+- Application name.
+- User support email.
+- Developer contact information.
+- External audience.
+
+Use the basic Google identity scopes:
+
+- OpenID.
+- Email.
+- Profile.
+
+If the OAuth application is in Testing mode, add the intended test and evaluator accounts as required by Google's audience configuration.
+
+Google must allow an account to proceed through its authentication process before the application's domain restriction can be evaluated.
+
+### 3. Create OAuth Client Credentials
+
+Navigate to Google Auth Platform > Clients.
+
+Create a new OAuth Client with the following configuration:
+
+```text
+Application Type: Web application
+Name: DomainGate
+```
+
+Add the Supabase callback URL under Authorized Redirect URIs:
+
+```text
+https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback
+```
+
+Use the exact callback URL provided by the Google provider settings in Supabase.
+
+### 4. Connect Google with Supabase
+
+Copy the generated Google Client ID and Client Secret.
+
+Navigate to:
+
+Supabase > Authentication > Sign In / Providers > Google
+
+Enable the Google provider and enter:
+
+- Google Client ID.
+- Google Client Secret.
+
+Save the configuration.
+
+The Google Client Secret is stored securely in Supabase and is not included in the application source code.
+
+## Redirect URL Configuration
+
+Navigate to:
+
+Supabase > Authentication > URL Configuration
+
+### Local Development
+
+Site URL:
+
+```text
+http://localhost:8081
+```
+
+Redirect URLs:
+
+```text
+http://localhost:8081/auth/callback
+domaingate://auth/callback
+```
+
+### Production Deployment
+
+The submitted application uses the following Site URL:
+
+```text
+https://domain-gate.netlify.app
+```
+
+The production callback URL is:
+
+```text
+https://domain-gate.netlify.app/auth/callback
+```
+
+All required redirect URLs are:
+
+```text
+http://localhost:8081/auth/callback
+domaingate://auth/callback
+https://domain-gate.netlify.app/auth/callback
+```
+
+The Google Cloud authorized redirect URI remains the Supabase callback URL.
+
+Google redirects to Supabase first, and Supabase subsequently redirects to the appropriate DomainGate application callback.
+
+## Running the Application
+
+### Web Browser
+
+Start the development server:
+
+```bash
+npm run web -- --port 8081
+```
+
+Open:
+
+http://localhost:8081
+
+Restart the development server after changing environment variables.
+
+### Android
+
+Install Android Studio and configure an Android virtual device.
+
+Start the Android emulator and execute:
+
+```bash
+npm run android
+```
+
+The application will generate and install a local development build.
+
+### iOS
+
+On macOS, install Xcode, its command-line tools, CocoaPods and an iOS simulator runtime.
+
+Execute:
+
+```bash
+npm run ios
+```
+
+The iOS simulator requires macOS.
+
+### Native Authentication
+
+The application uses the following custom deep-link scheme:
+
+```text
+domaingate://auth/callback
+```
+
+The installed native development build handles the OAuth callback through this scheme.
+
+Expo Go uses its own application scheme and should not be treated as equivalent to the configured native development build for OAuth testing.
+
+## Production Build
+
+Generate the production web build:
+
+```bash
+npm run build
+```
+
+The generated output is stored in:
+
+```text
+dist/
+```
+
+To preview the production build locally:
+
+```bash
+npm run preview
+```
+
+Stop the development server before starting the production preview if both use the same port.
+
+## Netlify Deployment
+
+The web application is deployed using Netlify.
+
+Live Application:
+
+https://domain-gate.netlify.app
+
+### Deployment Configuration
+
+| Setting | Value |
+|---|---|
+| Framework | Expo |
+| Repository | anshsharma0503/domain-gate |
+| Branch | main |
+| Build command | npm run build |
+| Publish directory | dist |
+| Node.js version | 22 |
+
+The project includes a `netlify.toml` configuration file.
+
+Application routes are rewritten to `index.html` with an HTTP 200 response to support direct URL access and page refreshes in the web application.
+
+### Deploying a New Instance
+
+1. Push the source code to a GitHub repository.
+2. Sign in to Netlify.
+3. Import the GitHub repository.
+4. Select the main branch.
+5. Configure the build command as `npm run build`.
+6. Set the publish directory to `dist`.
+7. Add the required Supabase environment variables.
+8. Start the deployment.
+9. Ensure the deployed website is publicly accessible.
+10. Configure the production Site URL and callback URL in Supabase.
+11. Verify Google authentication and domain restriction on the deployed website.
+
+The required Netlify environment variables are:
+
+```dotenv
+EXPO_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+```
+
+The environment variables must be available during the production build.
+
+A new deployment is required after modifying these values.
+
+## Testing and Verification
+
+### Automated Tests
+
+Run the unit and database tests:
+
+```bash
+npm test
+```
+
+Run browser tests:
+
+```bash
+npm run test:web
+```
+
+Google Chrome is required for the browser tests.
+
+Generate Android and iOS JavaScript bundles:
+
+```bash
+npx expo export --platform android --platform ios --output-dir .expo/native-export
+```
+
+During development, the following automated verification was reported:
+
+- 9 unit and database tests passed.
+- 8 Chrome browser tests passed.
+- Web production export completed successfully.
+- Android JavaScript export completed successfully.
+- iOS JavaScript export completed successfully.
+
+The database tests use disposable PostgreSQL through PGlite and exercise the submitted database functions, grants and authorization policies.
+
+The browser tests cover logged-out route access, responsive layouts, callback errors, OAuth request initiation and authentication loading states without creating a real authenticated Google session.
+
+### Manual Verification
+
+Google authentication was manually tested using a personal Gmail account on both the local application and the deployed Netlify application.
+
+Both environments correctly displayed:
+
+> Access restricted. Please login using your official domain email.
+
+### Testing Status
+
+| Test Case | Status |
+|---|---|
+| Local web application | Verified |
+| Google OAuth rejection flow on localhost | Verified |
+| Unauthorized Gmail domain rejection | Verified |
+| Required access restriction message | Verified |
+| Exact domain validation | Covered by automated tests |
+| Similar unauthorized domain rejection | Covered by automated tests |
+| Logged-out protected route access | Covered by automated tests |
+| Authentication loading state | Covered by automated tests |
+| Authentication error handling | Covered by automated tests |
+| Responsive browser layout | Covered by automated tests |
+| User profile database logic | Covered by isolated database tests |
+| Duplicate profile prevention | Covered by isolated database tests |
+| Admin/User database authorization | Covered by isolated database tests |
+| Android JavaScript export | Passed during development |
+| iOS JavaScript export | Passed during development |
+| Netlify deployment | Verified |
+| Production Google OAuth rejection flow | Verified |
+| Successful official-domain Google login | Pending authorized account |
+| Authenticated dashboard verification | Pending authorized account |
+| Live session persistence | Pending authorized account |
+| Live logout verification | Pending authorized account |
+| Live user profile creation | Pending authorized account |
+| Live Admin/User role verification | Pending authorized account |
+| Android emulator execution | Pending manual verification |
+| iOS simulator execution | Pending manual verification |
+
+## Expected Application Behavior
+
+| Scenario | Expected Result |
+|---|---|
+| Authorized Google account | Dashboard access granted |
+| Unauthorized Google account | Access restriction message displayed |
+| Direct dashboard access without login | Redirect to login page |
+| Successful first login | User profile created |
+| Repeated login | Existing profile updated without duplication |
+| Default account role | User |
+| Administrator login | Admin-only content displayed |
+| User attempts administrator access | Restricted |
+| User attempts to change own role | Restricted by database permissions |
+| Page refresh with valid authorized session | Session restored |
+| Logout | Session cleared and redirected to login |
+| Authentication failure | Appropriate error message |
+| Cancelled login | Return to login page |
+| Network failure | Appropriate error handling |
+
+## Known Limitations
+
+- An official `@hbplus.fit` Google account was not available during manual development testing.
+- Successful official-domain authentication and authenticated dashboard behavior require an authorized company account for final end-to-end verification.
+- Database functions, profile creation, role restrictions and authorization policies have been covered by isolated automated tests.
+- Unauthorized Google authentication has been manually verified on both localhost and the production deployment.
+- Android and iOS JavaScript bundles have been exported successfully during development, but native emulator and simulator execution remain pending manual verification.
+- Native session storage is sandboxed by the operating system but is not encrypted at rest.
+- If the Google OAuth application is in Testing mode, intended evaluator accounts must satisfy Google's audience and test-user configuration.
+
+The deployed application retains the exact `@hbplus.fit` domain restriction.
+
+No personal email exceptions or authentication bypasses have been added for demonstration purposes.
+
+## Additional Documentation
+
+For a detailed implementation walkthrough, architecture explanations and interview preparation, refer to:
+
+[Implementation and Interview Walkthrough](docs/WALKTHROUGH.md)
+
+## References
+
+- React Native: https://reactnative.dev/
+- Expo: https://docs.expo.dev/
+- Expo Router: https://docs.expo.dev/router/introduction/
+- Supabase: https://supabase.com/docs
+- Supabase Authentication: https://supabase.com/docs/guides/auth
+- Supabase Auth Hooks: https://supabase.com/docs/guides/auth/auth-hooks
+- Supabase PKCE Flow: https://supabase.com/docs/guides/auth/sessions/pkce-flow
+- Supabase Row Level Security: https://supabase.com/docs/guides/database/postgres/row-level-security
+- Google OAuth: https://developers.google.com/identity/protocols/oauth2
+- Netlify: https://docs.netlify.com/
+
+## Author
+
+**Ansh Sharma**
+
+GitHub: https://github.com/anshsharma0503
+
+Developed as part of a technical hiring assignment focused on cross-platform development, Google authentication, secure domain restriction and role-based authorization.
