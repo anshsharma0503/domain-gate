@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "DomainGate",
+    "slug": "domaingate",
+    "version": "1.0.0",
+    "icon": "./assets/icon.png",
+    "scheme": "domaingate",
+    "userInterfaceStyle": "light",
+    "ios": { "bundleIdentifier": "fit.hbplus.domaingate", "supportsTablet": true },
+    "android": { "package": "fit.hbplus.domaingate" },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/icon.png" },
+    "plugins": ["expo-router", "expo-sqlite", "expo-web-browser"]
+  }
+}
